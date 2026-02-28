@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Acervo de E-books Profissional</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* Paleta Premium e Sóbria */
+        :root {
+            --bg-principal: #0A0A0A;
+            --bg-card: #171717;
+            --borda: #262626;
+            --destaque: #D4AF37; /* Dourado Premium */
+            --destaque-hover: #B5952F;
+            --texto-claro: #F5F5F5;
+            --texto-cinza: #A3A3A3;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-principal);
+            color: var(--texto-claro);
+            -webkit-font-smoothing: antialiased;
+            min-height: 100vh;
+            position: relative;
+        }
+
+        /* Camadas de Fundo Dinâmico com Fade Suave */
+        .bg-layer {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-size: cover;
+            background-position: center;
+            opacity: 0;
+            transition: opacity 1.5s ease-in-out; 
+            z-index: -1;
+        }
+
+        .bg-layer.active {
+            opacity: 1;
+        }
+
+        #bg-pessoal {
+            background-image: linear-gradient(rgba(10, 10, 10, 0.85), rgba(10, 10, 10, 0.95)), url('https://images.unsplash.com/photo-1480074568708-e7b720bb3f09?q=80&w=2000&auto=format&fit=crop');
+        }
+        
+        #bg-economica {
+            background-image: linear-gradient(rgba(10, 10, 10, 0.88), rgba(10, 10, 10, 0.95)), url('https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?q=80&w=2000&auto=format&fit=crop');
+        }
+        
+        #bg-escolar {
+            background-image: linear-gradient(rgba(10, 10, 10, 0.85), rgba(10, 10, 10, 0.95)), url('https://images.unsplash.com/photo-1507842217343-583bb7270b66?q=80&w=2000&auto=format&fit=crop');
+        }
+
+        /* Animações */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Cabeçalho */
+        header {
+            text-align: center;
+            padding: 80px 20px 40px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            background-color: rgba(10, 10, 10, 0.6);
+            backdrop-filter: blur(10px);
+        }
+
+        header h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 16px;
+            letter-spacing: -1px;
+        }
+
+        header p {
+            color: var(--texto-cinza);
+            font-size: 1.1rem;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        /* Filtros */
+        .filtros-container {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            padding: 40px 20px;
+            flex-wrap: wrap;
+        }
+
+        .btn-filtro {
+            background: rgba(23, 23, 23, 0.8);
+            color: var(--texto-cinza);
+            border: 1px solid var(--borda);
+            padding: 10px 24px;
+            border-radius: 6px;
+            font-size: 0.95rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(5px);
+        }
+
+        .btn-filtro:hover {
+            border-color: var(--texto-claro);
+            color: var(--texto-claro);
+        }
+
+        .btn-filtro.ativo {
+            background: var(--destaque);
+            color: #000;
+            border-color: var(--destaque);
+            font-weight: 600;
+        }
+
+        /* Grid de Produtos */
+        .loja-container {
+            max-width: 1200px;
+            margin: 0 auto 50px;
+            padding: 0 20px;
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 30px;
+        }
+
+        .card-produto {
+            background: rgba(23, 23, 23, 0.7);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(12px);
+            border-radius: 12px;
+            padding: 24px;
+            transition: transform 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            animation: fadeIn 0.6s ease forwards;
+        }
+
+        .card-produto.oculto {
+            display: none;
+        }
+
+        .card-produto:hover {
+            transform: translateY(-5px);
+            border-color: var(--destaque);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+
+        /* Área da Imagem 3D */
+        .area-imagem {
+            width: 100%;
+            height: 260px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 24px;
+            padding: 10px;
+        }
+
+        .capa-img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+            transition: transform 0.4s ease;
+            filter: drop-shadow(0 10px 15px rgba(0,0,0,0.8));
+        }
+
+        .card-produto:hover .capa-img {
+            transform: scale(1.05);
+        }
+
+        /* Informações do Produto */
+        .tag-categoria {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--destaque);
+            font-weight: 600;
+            margin-bottom: 8px;
+            display: block;
+        }
+
+        .card-titulo {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-bottom: 12px;
+            line-height: 1.4;
+            color: var(--texto-claro);
+        }
+
+        .card-desc {
+            color: var(--texto-cinza);
+            font-size: 0.9rem;
+            line-height: 1.6;
+            margin-bottom: 24px;
+            flex-grow: 1;
+        }
+
+        /* Rodapé do Card */
+        .card-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .preco {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--texto-claro);
+        }
+
+        .btn-comprar {
+            background: var(--destaque);
+            color: #000;
+            padding: 10px 20px;
+            border-radius: 6px;
+            font-weight: 600;
+            text-decoration: none;
+            transition: background 0.2s ease;
+        }
+
+        .btn-comprar:hover {
+            background: var(--destaque-hover);
+        }
+
+        /* Rodapé com a Assinatura (Site feito por zayque) */
+        .site-footer {
+            text-align: center;
+            padding: 25px 20px;
+            margin-top: 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+            background-color: rgba(10, 10, 10, 0.8);
+            backdrop-filter: blur(10px);
+        }
+
+        .site-footer p {
+            color: var(--texto-cinza);
+            font-size: 0.9rem;
+        }
+
+        .site-footer span {
+            color: var(--destaque);
+            font-weight: 600;
+            letter-spacing: 0.5px;
+        }
+
+        /* Botão E-mail Flutuante */
+        .btn-suporte {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background-color: var(--destaque);
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 15px rgba(212, 175, 55, 0.3);
+            z-index: 1000;
+            transition: transform 0.3s;
+        }
+
+        .btn-suporte:hover {
+            transform: scale(1.1);
+            background-color: var(--destaque-hover);
+        }
+
+        .btn-suporte svg {
+            width: 30px;
+            height: 30px;
+            fill: #000; 
+        }
+    </style>
+</head>
+<body>
+
+    <div class="bg-layer" id="bg-pessoal"></div>
+    <div class="bg-layer" id="bg-economica"></div>
+    <div class="bg-layer" id="bg-escolar"></div>
+
+    <header>
+        <h1>Acervo Executivo</h1>
+        <p>Desenvolvimento pessoal, financeiro e acadêmico em um só lugar.</p>
+    </header>
+
+    <div class="filtros-container">
+        <button class="btn-filtro ativo" onclick="filtrar('todos', event)">Todos</button>
+        <button class="btn-filtro" onclick="filtrar('pessoal', event)">Área Pessoal</button>
+        <button class="btn-filtro" onclick="filtrar('economica', event)">Área Econômica</button>
+        <button class="btn-filtro" onclick="filtrar('escolar', event)">Área Escolar</button>
+    </div>
+
+    <main class="loja-container" id="grid-produtos">
+
+        <article class="card-produto" data-categoria="economica">
+            <div class="area-imagem">
+                <img src="https://i.imgur.com/Om3as3y.jpg" alt="Como Vender Muito na Kiwify" class="capa-img">
+            </div>
+            <div class="card-conteudo">
+                <span class="tag-categoria">Área Econômica</span>
+                <h3 class="card-titulo">COMO VENDER MUITO NA KIWIFY</h3>
+                <p class="card-desc">Estratégias validadas para fazer suas primeiras vendas e escalar seus produtos digitais.</p>
+            </div>
+            <div class="card-footer">
+                <span class="preco">R$ 15,00</span> 
+                <a href="https://pay.kiwify.com.br/8hgxmlH" class="btn-comprar" target="_blank">Comprar</a>
+            </div>
+        </article>
+
+        <article class="card-produto" data-categoria="pessoal">
+            <div class="area-imagem">
+                <img src="https://i.imgur.com/19gYhYX.jpg" alt="O Guia Definitivo das Dietas Especiais" class="capa-img">
+            </div>
+            <div class="card-conteudo">
+                <span class="tag-categoria">Área Pessoal</span>
+                <h3 class="card-titulo">O GUIA DEFINITIVO DAS DIETAS ESPECIAIS</h3>
+                <p class="card-desc">Tudo o que você precisa saber para transformar sua alimentação e saúde.</p>
+            </div>
+            <div class="card-footer">
+                <span class="preco">R$ 15,00</span>
+                <a href="https://pay.kiwify.com.br/BLJHEtn" class="btn-comprar" target="_blank">Comprar</a>
+            </div>
+        </article>
+
+        <article class="card-produto" data-categoria="pessoal">
+            <div class="area-imagem">
+                <img src="https://i.imgur.com/mcA9SQk.jpg" alt="Como Vencer a Procrastinação" class="capa-img">
+            </div>
+            <div class="card-conteudo">
+                <span class="tag-categoria">Área Pessoal</span>
+                <h3 class="card-titulo">COMO VENCER A PROCRASTINAÇÃO</h3>
+                <p class="card-desc">Acabe com a enrolação e comece a executar seus projetos com foco total.</p>
+            </div>
+            <div class="card-footer">
+                <span class="preco">R$ 15,00</span>
+                <a href="https://pay.kiwify.com.br/LarRL9a" class="btn-comprar" target="_blank">Comprar</a>
+            </div>
+        </article>
+
+        <article class="card-produto" data-categoria="pessoal">
+            <div class="area-imagem">
+                <img src="https://i.imgur.com/aOi20hl.jpg" alt="Como Vencer a Timidez" class="capa-img">
+            </div>
+            <div class="card-conteudo">
+                <span class="tag-categoria">Área Pessoal</span>
+                <h3 class="card-titulo">COMO VENCER A TIMIDEZ</h3>
+                <p class="card-desc">Técnicas práticas para destravar sua comunicação e autoconfiança.</p>
+            </div>
+            <div class="card-footer">
+                <span class="preco">R$ 15,00</span>
+                <a href="https://pay.kiwify.com.br/39bqLmk" class="btn-comprar" target="_blank">Comprar</a>
+            </div>
+        </article>
+
+        <article class="card-produto" data-categoria="economica">
+            <div class="area-imagem">
+                <img src="https://i.imgur.com/NVEl8oh.jpg" alt="Como Ganhar Dinheiro Usando I.A" class="capa-img">
+            </div>
+            <div class="card-conteudo">
+                <span class="tag-categoria">Área Econômica</span>
+                <h3 class="card-titulo">COMO GANHAR DINHEIRO USANDO I.A</h3>
+                <p class="card-desc">Descubra como usar as novas tecnologias a seu favor para gerar renda.</p>
+            </div>
+            <div class="card-footer">
+                <span class="preco">R$ 15,00</span>
+                <a href="https://pay.kiwify.com.br/rkXG1D8" class="btn-comprar" target="_blank">Comprar</a>
+            </div>
+        </article>
+
+        <article class="card-produto" data-categoria="escolar">
+            <div class="area-imagem">
+                <img src="https://i.imgur.com/o3A6eTq.jpg" alt="Como Tirar Mais de 800 na Redação do Enem" class="capa-img">
+            </div>
+            <div class="card-conteudo">
+                <span class="tag-categoria">Área Escolar</span>
+                <h3 class="card-titulo">COMO TIRAR MAIS DE 800 NA REDAÇÃO DO ENEM</h3>
+                <p class="card-desc">Estruturas prontas e dicas infalíveis para garantir uma nota alta no Enem.</p>
+            </div>
+            <div class="card-footer">
+                <span class="preco">R$ 15,00</span>
+                <a href="https://pay.kiwify.com.br/Homo1ur" class="btn-comprar" target="_blank">Comprar</a>
+            </div>
+        </article>
+
+        <article class="card-produto" data-categoria="escolar">
+            <div class="area-imagem">
+                <img src="https://i.imgur.com/eURepdD.jpg" alt="Guia Definitivo para Passar na CNH" class="capa-img">
+            </div>
+            <div class="card-conteudo">
+                <span class="tag-categoria">Área Escolar</span>
+                <h3 class="card-titulo">Guia Definitivo para Passar na CNH (Cat. B)</h3>
+                <p class="card-desc">O passo a passo para você ser aprovado na prova teórica e prática.</p>
+            </div>
+            <div class="card-footer">
+                <span class="preco">R$ 15,00</span>
+                <a href="https://pay.kiwify.com.br/QnX1fJ4" class="btn-comprar" target="_blank">Comprar</a>
+            </div>
+        </article>
+
+        <article class="card-produto" data-categoria="pessoal">
+            <div class="area-imagem">
+                <img src="https://i.imgur.com/ZN6zzNI.jpg" alt="Domine Seu Tempo" class="capa-img">
+            </div>
+            <div class="card-conteudo">
+                <span class="tag-categoria">Área Pessoal</span>
+                <h3 class="card-titulo">DOMINE SEU TEMPO</h3>
+                <p class="card-desc">Aprenda a organizar sua rotina, gerenciar tarefas e ser mais produtivo.</p>
+            </div>
+            <div class="card-footer">
+                <span class="preco">R$ 15,00</span>
+                <a href="https://pay.kiwify.com.br/YrfUxZe" class="btn-comprar" target="_blank">Comprar</a>
+            </div>
+        </article>
+
+        <article class="card-produto" data-categoria="pessoal">
+            <div class="area-imagem">
+                <img src="https://i.imgur.com/rRSkdcc.jpg" alt="Foco em Ação" class="capa-img">
+            </div>
+            <div class="card-conteudo">
+                <span class="tag-categoria">Área Pessoal</span>
+                <h3 class="card-titulo">FOCO EM AÇÃO</h3>
+                <p class="card-desc">Um guia prático para vencer a procrastinação, o caos e a autocrítica.</p>
+            </div>
+            <div class="card-footer">
+                <span class="preco">R$ 15,00</span>
+                <a href="https://pay.kiwify.com.br/U693k6B" class="btn-comprar" target="_blank">Comprar</a>
+            </div>
+        </article>
+
+        <article class="card-produto" data-categoria="escolar">
+            <div class="area-imagem">
+                <img src="https://i.imgur.com/BkBBNvP.jpg" alt="O Segredo do Cérebro Mágico" class="capa-img">
+            </div>
+            <div class="card-conteudo">
+                <span class="tag-categoria">Área Escolar</span>
+                <h3 class="card-titulo">🌈 O SEGREDO DO CÉREBRO MÁGICO</h3>
+                <p class="card-desc">Uma aventura interativa para crianças de 6 a 10 anos descobrirem seus superpoderes.</p>
+            </div>
+            <div class="card-footer">
+                <span class="preco">R$ 15,00</span>
+                <a href="https://pay.kiwify.com.br/xRQvECa" class="btn-comprar" target="_blank">Comprar</a>
+            </div>
+        </article>
+
+        <article class="card-produto" data-categoria="escolar">
+            <div class="area-imagem">
+                <img src="https://i.imgur.com/576BfX0.jpg" alt="O Arsenal do Executor" class="capa-img">
+            </div>
+            <div class="card-conteudo">
+                <span class="tag-categoria">Área Escolar</span>
+                <h3 class="card-titulo">O Arsenal do Executor</h3>
+                <p class="card-desc">O guia definitivo para você criar seus próprios projetos de desenvolvimento.</p>
+            </div>
+            <div class="card-footer">
+                <span class="preco">R$ 15,00</span>
+                <a href="https://pay.kiwify.com.br/XutNSiB" class="btn-comprar" target="_blank">Comprar</a>
+            </div>
+        </article>
+
+        <article class="card-produto" data-categoria="pessoal">
+            <div class="area-imagem">
+                <img src="https://i.imgur.com/SzbJumR.jpg" alt="Cozinha Sem Complicações" class="capa-img">
+            </div>
+            <div class="card-conteudo">
+                <span class="tag-categoria">Área Pessoal</span>
+                <h3 class="card-titulo">Cozinha Sem Complicações</h3>
+                <p class="card-desc">Aprenda receitas práticas e rápidas para facilitar o seu dia a dia.</p>
+            </div>
+            <div class="card-footer">
+                <span class="preco">R$ 15,00</span>
+                <a href="https://pay.kiwify.com.br/3E6fFf0" class="btn-comprar" target="_blank">Comprar</a>
+            </div>
+        </article>
+
+    </main>
+
+    <footer class="site-footer">
+        <p>Site feito por <span>zayque</span></p>
+    </footer>
+
+    <a href="mailto:zayquesuporte@gmail.com" class="btn-suporte" title="Suporte por E-mail">
+        <svg viewBox="0 0 24 24">
+            <path d="M20 4H4C2.9 4 2.01 4.9 2.01 6L2 18C2 19.1 2.9 20 4 20H20C21.1 20 22 19.1 22 18V6C22 4.9 21.1 4 20 4ZM20 18H4V8L12 13L20 8V18ZM12 11L4 6H20L12 11Z"/>
+        </svg>
+    </a>
+
+    <script>
+        // Lógica de Troca de Fundo com Fade Automático
+        let slideshowInterval;
+        const categoriasDeFundo = ['pessoal', 'economica', 'escolar'];
+        let indiceAtual = 0;
+
+        function definirFundo(categoriaAtiva) {
+            document.querySelectorAll('.bg-layer').forEach(el => el.classList.remove('active'));
+            
+            if (categoriaAtiva && categoriaAtiva !== 'todos') {
+                const layer = document.getElementById('bg-' + categoriaAtiva);
+                if (layer) layer.classList.add('active');
+            }
+        }
+
+        function iniciarSlideshow() {
+            definirFundo(categoriasDeFundo[indiceAtual]); 
+            
+            slideshowInterval = setInterval(() => {
+                indiceAtual = (indiceAtual + 1) % categoriasDeFundo.length;
+                definirFundo(categoriasDeFundo[indiceAtual]);
+            }, 4500); 
+        }
+
+        function pararSlideshow() {
+            clearInterval(slideshowInterval);
+        }
+
+        // Lógica do Filtro dos Botões e Produtos
+        function filtrar(categoria, event) {
+            const botoes = document.querySelectorAll('.btn-filtro');
+            botoes.forEach(btn => btn.classList.remove('ativo'));
+            event.target.classList.add('ativo');
+
+            const produtos = document.querySelectorAll('.card-produto');
+            produtos.forEach(produto => {
+                if (categoria === 'todos' || produto.getAttribute('data-categoria') === categoria) {
+                    produto.classList.remove('oculto');
+                } else {
+                    produto.classList.add('oculto');
+                }
+            });
+
+            pararSlideshow();
+            if (categoria === 'todos') {
+                iniciarSlideshow();
+            } else {
+                definirFundo(categoria);
+            }
+        }
+
+        window.onload = iniciarSlideshow;
+    </script>
+</body>
+</html>
